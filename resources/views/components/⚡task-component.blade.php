@@ -33,14 +33,14 @@ new class extends Component
 ?>
 
 <div>
-    <button class="bg-purple-800 text-white px-4 py-2 rounded-md hover:bg-purple-700 mt-6"
-        wire:click="openCreateOrUpdateModal">
-        Nueva tarea
-    </button>
-
     <div
-        class='flex min-h-screen items-center justify-center from-white-200 via-white-300 to-white-500 bg-gradient-to-br'>
-        <div class="flex items-center justify-center min-h-[450px]">
+        class='flex min-h-screen flex-col items-center justify-center from-white-200 via-white-300 to-white-500 bg-gradient-to-br'>
+        <button class="bg-purple-800 text-white px-4 py-2 rounded-md hover:bg-purple-700 mt-6"
+            wire:click="openCreateOrUpdateModal">
+            Nueva tarea
+        </button>
+
+        <div class="mt-2 flex items-start justify-center">
             <div class="overflow-x-auto relative shadow-md sm:rounded-lg">
                 <div class="overflow-x-auto relative shadow-md sm:rounded-lg">
                     <table class="w-full text-sm text-left text-gray-500 dark:text-gray-400">
