@@ -42,7 +42,7 @@ new class extends Component {
 
     public function createOrUpdateTask()
     {
-        if ($this->editingTask->id) {
+        if (isset($this->editingTask->id)) {
             $this->editingTask->update([
                 'title' => $this->title,
                 'description' => $this->description
