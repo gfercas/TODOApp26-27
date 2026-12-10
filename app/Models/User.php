@@ -7,6 +7,7 @@ use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -65,5 +66,10 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     public function tasks(): HasMany
     {
         return $this->hasMany(Task::class);
+    }
+
+    public function sharedTasks(): BelongsToMany
+    {
+        return $this->BelongsToMany(Task::class, 'task_user');
     }
 }

@@ -6,12 +6,14 @@ use App\Models\Task;
 
 new class extends Component {
     public $user;
+    public $users = [];
     public $tasks = [];
     public $editingTask;
     public $title;
     public $user_id;
     public $description;
     public $modal = false;
+    public $sharedModal = true;
 
     public function mount()
     {
@@ -39,6 +41,12 @@ new class extends Component {
         $this->clearFields();
         $this->modal = false;
     }
+
+    public function closeShareModal()
+    {
+        $this->sharedModal = false;
+    }
+    
 
     public function createOrUpdateTask()
     {
@@ -154,6 +162,53 @@ new class extends Component {
                             </button>
                             <button class="p-3 bg-white border rounded-full w-full font-semibold"
                                 wire:click="closeCreateOrUpdateModal">Cancelar</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    @endif
+
+    <!-- MODAL PARA CREAR O ACTUALIZAR TAREA -->
+    @if ($sharedModal)
+        <div class="fixed left-0 top-0 flex h-full w-full items-center justify-center bg-black bg-opacity-50 py-10">
+            <div class="max-h-full w-full max-w-xl overflow-y-auto sm:rounded-2xl bg-white">
+                <div class="w-full">
+                    <div class="m-8 my-20 max-w-[400px] mx-auto">
+                        <div class="mb-8">
+                            <h1 class="mb-4 text-3xl font-extrabold">
+                                Compartir tarea</h1>
+                            <form>
+                                <div class="space-y-4">
+                                    <div>
+                                        <label for="title"
+                                            class="block text-sm font-medium text-gray-700">Usuario a compartir</label>
+                                        <select wire:model="user_id" >
+                                            <option value="">Seleccionar un usuario</option>
+                                            @foreach ($users as $user)
+                                                <option value="{{ $user->id }}">{{ $user->name }}</option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label for="description"
+                                            class="block text-sm font-medium text-gray-700">Permisos</label>
+                                        <select wire:model="permission">
+                                            <option value="">Seleccionar un permiso</option>
+                                            <option value="view">Lectura</option>
+                                            <option value="edit">Escritura</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                        <div class="space-y-4">
+                            <button class="p-3 bg-black rounded-full text-white w-full font-semibold"
+                                wire:click="shareTask">
+                                Compartir tarea
+                            </button>
+                            <button class="p-3 bg-white border rounded-full w-full font-semibold"
+                                wire:click="closeShareModal">Cancelar</button>
                         </div>
                     </div>
                 </div>
