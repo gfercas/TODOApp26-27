@@ -2,11 +2,15 @@
 
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
+use App\Models\Task;
 
-new class extends Component
-{
+new class extends Component {
     public $user;
     public $tasks = [];
+    public $editingTask;
+    public $title;
+    public $user_id;
+    public $description;
     public $modal = false;
 
     public function mount()
@@ -20,14 +24,47 @@ new class extends Component
         $this->tasks = $this->user->tasks;
     }
 
-    public function openCreateOrUpdateModal()
+    public function openCreateOrUpdateModal(?Task $task = null)
     {
         $this->modal = true;
+        if ($task) {
+            $this->editingTask = $task;
+            $this->title = $task->title;
+            $this->description = $task->description;
+        }
     }
 
     public function closeCreateOrUpdateModal()
     {
+        $this->clearFields();
         $this->modal = false;
+    }
+
+    public function createOrUpdateTask()
+    {
+        if ($this->editingTask->id) {
+            $this->editingTask->update([
+                'title' => $this->title,
+                'description' => $this->description
+            ]);
+        } else {
+            Task::create([
+                'title' => $this->title,
+                'description' => $this->description,
+                'user_id' => Auth::user()->id,
+            ]);
+        }
+        $this->closeCreateOrUpdateModal();
+        $this->clearFields();
+        $this->getTasks();
+    }
+
+    public function clearFields()
+    {
+        $this->title = null;
+        $this->description = null;
+        $this->user_id = null;
+        $this->editingTask = null;
     }
 };
 ?>
@@ -44,8 +81,7 @@ new class extends Component
             <div class="overflow-x-auto relative shadow-md sm:rounded-lg">
                 <div class="overflow-x-auto relative shadow-md sm:rounded-lg">
                     <table class="w-full text-sm text-left text-gray-500 dark:text-gray-400">
-                        <thead
-                            class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+                        <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
                             <tr>
                                 <th scope="col" class="py-3 px-6">Título</th>
                                 <th scope="col" class="py-3 px-6">Descripción</th>
@@ -54,13 +90,15 @@ new class extends Component
                         </thead>
                         <tbody>
                             @foreach ($tasks as $task)
-                            <tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700">
-                                <td class="py-4 px-6">{{ $task->title }}</td>
-                                <td class="py-4 px-6">{{ $task->description }}</td>
-                                <td class="py-4 px-6">
-
-                                </td>
-                            </tr>
+                                <tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700">
+                                    <td class="py-4 px-6">{{ $task->title }}</td>
+                                    <td class="py-4 px-6">{{ $task->description }}</td>
+                                    <td class="py-4 px-6">
+                                        <button
+                                            class="bg-yellow-600 hover:bg-yellow-500 text-white px-4 py-2 rounded-md"
+                                            wire:click='openCreateOrUpdateModal({{ $task }})'>Editar</button>
+                                    </td>
+                                </tr>
                             @endforeach
 
                         </tbody>
@@ -78,7 +116,7 @@ new class extends Component
                     <div class="m-8 my-20 max-w-[400px] mx-auto">
                         <div class="mb-8">
                             <h1 class="mb-4 text-3xl font-extrabold">
-                               Crear nueva tarea</h1>
+                                {{ isset($this->title) ? 'Actualizar ' : 'Crear nueva ' }}tarea</h1>
                             <form>
                                 <div class="space-y-4">
                                     <div>
@@ -100,7 +138,7 @@ new class extends Component
                         <div class="space-y-4">
                             <button class="p-3 bg-black rounded-full text-white w-full font-semibold"
                                 wire:click="createOrUpdateTask">
-                                Crear tarea
+                                {{ isset($this->title) ? 'Actualizar ' : 'Crear ' }}tarea
                             </button>
                             <button class="p-3 bg-white border rounded-full w-full font-semibold"
                                 wire:click="closeCreateOrUpdateModal">Cancelar</button>
