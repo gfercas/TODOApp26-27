@@ -57,6 +57,15 @@ new class extends Component {
         $this->closeCreateOrUpdateModal();
         $this->clearFields();
         $this->getTasks();
+        $this->getTasks();
+    }
+
+     public function deleteTask(Task $task)
+    {
+        if ($task) {
+            $task->delete();
+            $this->getTasks();
+        }
     }
 
     public function clearFields()
@@ -97,6 +106,9 @@ new class extends Component {
                                         <button
                                             class="bg-yellow-600 hover:bg-yellow-500 text-white px-4 py-2 rounded-md"
                                             wire:click='openCreateOrUpdateModal({{ $task }})'>Editar</button>
+                                        <button
+                                            class="bg-red-600 hover:bg-red-500 text-white px-4 py-2 rounded-md"
+                                            wire:click='deleteTask({{ $task }})'>Eliminar</button>
                                     </td>
                                 </tr>
                             @endforeach
