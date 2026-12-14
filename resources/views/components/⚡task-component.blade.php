@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 use App\Models\Task;
+use App\Models\User;
 
 new class extends Component {
     public $user;
@@ -13,17 +14,20 @@ new class extends Component {
     public $user_id;
     public $description;
     public $modal = false;
-    public $sharedModal = true;
+    public $sharedModal = false;
 
     public function mount()
     {
         $this->user = Auth::user();
         $this->getTasks();
+        $this->users = User::where('id', '!=', auth()->user()->id)->get();
     }
 
     public function getTasks()
     {
         $this->tasks = $this->user->tasks;
+        $sharedTask = $this->user->sharedTasks;
+        $this->tasks = $sharedTask->merge($this->tasks);
     }
 
     public function openCreateOrUpdateModal(?Task $task = null)
@@ -34,6 +38,12 @@ new class extends Component {
             $this->title = $task->title;
             $this->description = $task->description;
         }
+    }
+
+    public function openShareModal(?Task $task = null)
+    {
+        $this->sharedModal = true;
+        
     }
 
     public function closeCreateOrUpdateModal()
@@ -114,6 +124,9 @@ new class extends Component {
                                         <button
                                             class="bg-yellow-600 hover:bg-yellow-500 text-white px-4 py-2 rounded-md"
                                             wire:click='openCreateOrUpdateModal({{ $task }})'>Editar</button>
+                                        <button
+                                            class="bg-orange-600 hover:bg-orange-500 text-white px-4 py-2 rounded-md"
+                                            wire:click='openShareModal({{ $task }})'>Compartir</button>
                                         <button
                                             class="bg-red-600 hover:bg-red-500 text-white px-4 py-2 rounded-md"
                                             wire:click='deleteTask({{ $task }})'>Eliminar</button>
