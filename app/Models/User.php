@@ -70,6 +70,6 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
 
     public function sharedTasks(): BelongsToMany
     {
-        return $this->BelongsToMany(Task::class, 'task_user');
+        return $this->BelongsToMany(Task::class, 'task_user')->withPivot('permission');
     }
 }

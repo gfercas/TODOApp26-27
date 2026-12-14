@@ -12,7 +12,9 @@ new class extends Component {
     public $editingTask;
     public $title;
     public $user_id;
+    public $task_id;
     public $description;
+    public $permission;
     public $modal = false;
     public $sharedModal = false;
 
@@ -28,6 +30,7 @@ new class extends Component {
         $this->tasks = $this->user->tasks;
         $sharedTask = $this->user->sharedTasks;
         $this->tasks = $sharedTask->merge($this->tasks);
+        // dump($this->tasks);
     }
 
     public function openCreateOrUpdateModal(?Task $task = null)
@@ -40,10 +43,10 @@ new class extends Component {
         }
     }
 
-    public function openShareModal(?Task $task = null)
+    public function openShareModal(Task $task)
     {
         $this->sharedModal = true;
-        
+        $this->task_id = $task->id;
     }
 
     public function closeCreateOrUpdateModal()
@@ -78,7 +81,15 @@ new class extends Component {
         $this->getTasks();
     }
 
-     public function deleteTask(Task $task)
+    public function shareTask()
+    {
+        User::find($this->user_id)->sharedTasks()->attach($this->task_id, ['permission' => $this->permission]);
+        // $this->getTasks();
+        $this->clearFields();
+        $this->closeShareModal();
+    }
+
+    public function deleteTask(Task $task)
     {
         if ($task) {
             $task->delete();
@@ -91,6 +102,7 @@ new class extends Component {
         $this->title = null;
         $this->description = null;
         $this->user_id = null;
+        $this->task_id = null;
         $this->editingTask = null;
     }
 };
