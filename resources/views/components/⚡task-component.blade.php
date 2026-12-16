@@ -53,20 +53,21 @@ new class extends Component {
     {
         $this->clearFields();
         $this->modal = false;
+        $this->getTasks();
     }
 
     public function closeShareModal()
     {
         $this->sharedModal = false;
+        $this->getTasks();
     }
-    
 
     public function createOrUpdateTask()
     {
         if (isset($this->editingTask->id)) {
             $this->editingTask->update([
                 'title' => $this->title,
-                'description' => $this->description
+                'description' => $this->description,
             ]);
         } else {
             Task::create([
@@ -83,8 +84,9 @@ new class extends Component {
 
     public function shareTask()
     {
-        User::find($this->user_id)->sharedTasks()->attach($this->task_id, ['permission' => $this->permission]);
-        // $this->getTasks();
+        User::find($this->user_id)
+            ->sharedTasks()
+            ->attach($this->task_id, ['permission' => $this->permission]);
         $this->clearFields();
         $this->closeShareModal();
     }
@@ -96,7 +98,7 @@ new class extends Component {
             $this->getTasks();
         }
     }
-    
+
     public function deleteRelationshipTask(Task $task)
     {
         if ($task) {
@@ -141,24 +143,20 @@ new class extends Component {
                                     <td class="py-4 px-6">{{ $task->title }}</td>
                                     <td class="py-4 px-6">{{ $task->description }}</td>
                                     <td class="py-4 px-6">
-                                        @if (isset($task->pivot) && $task->pivot->permission == 'edit' || $this->user->id == $task->user_id)
-                                            
+                                        @if ((isset($task->pivot) && $task->pivot->permission == 'edit') || $this->user->id == $task->user_id)
                                             <button
-                                            class="bg-yellow-600 hover:bg-yellow-500 text-white px-4 py-2 rounded-md"
-                                            wire:click='openCreateOrUpdateModal({{ $task }})'>Editar</button>
+                                                class="bg-yellow-600 hover:bg-yellow-500 text-white px-4 py-2 rounded-md"
+                                                wire:click='openCreateOrUpdateModal({{ $task }})'>Editar</button>
                                             <button
-                                            class="bg-orange-600 hover:bg-orange-500 text-white px-4 py-2 rounded-md"
-                                            wire:click='openShareModal({{ $task }})'>Compartir</button>
+                                                class="bg-orange-600 hover:bg-orange-500 text-white px-4 py-2 rounded-md"
+                                                wire:click='openShareModal({{ $task }})'>Compartir</button>
                                         @endif
                                         @if (isset($task->pivot))
-                                            <button
-                                        class="bg-red-600 hover:bg-red-500 text-white px-4 py-2 rounded-md"
-                                        wire:click='deleteRelationshipTask({{ $task }})'>Ocultar</button>
-                                            
+                                            <button class="bg-red-600 hover:bg-red-500 text-white px-4 py-2 rounded-md"
+                                                wire:click='deleteRelationshipTask({{ $task }})'>Ocultar</button>
                                         @else
-                                        <button
-                                        class="bg-red-600 hover:bg-red-500 text-white px-4 py-2 rounded-md"
-                                        wire:click='deleteTask({{ $task }})'>Eliminar</button>
+                                            <button class="bg-red-600 hover:bg-red-500 text-white px-4 py-2 rounded-md"
+                                                wire:click='deleteTask({{ $task }})'>Eliminar</button>
                                         @endif
                                     </td>
                                 </tr>
@@ -224,9 +222,9 @@ new class extends Component {
                             <form>
                                 <div class="space-y-4">
                                     <div>
-                                        <label for="title"
-                                            class="block text-sm font-medium text-gray-700">Usuario a compartir</label>
-                                        <select wire:model="user_id" >
+                                        <label for="title" class="block text-sm font-medium text-gray-700">Usuario a
+                                            compartir</label>
+                                        <select wire:model="user_id">
                                             <option value="">Seleccionar un usuario</option>
                                             @foreach ($users as $user)
                                                 <option value="{{ $user->id }}">{{ $user->name }}</option>
