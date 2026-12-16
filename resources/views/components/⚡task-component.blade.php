@@ -96,6 +96,14 @@ new class extends Component {
             $this->getTasks();
         }
     }
+    
+    public function deleteRelationshipTask(Task $task)
+    {
+        if ($task) {
+            $this->user->sharedTasks()->detach($task->id);
+            $this->getTasks();
+        }
+    }
 
     public function clearFields()
     {
@@ -133,15 +141,25 @@ new class extends Component {
                                     <td class="py-4 px-6">{{ $task->title }}</td>
                                     <td class="py-4 px-6">{{ $task->description }}</td>
                                     <td class="py-4 px-6">
-                                        <button
+                                        @if (isset($task->pivot) && $task->pivot->permission == 'edit' || $this->user->id == $task->user_id)
+                                            
+                                            <button
                                             class="bg-yellow-600 hover:bg-yellow-500 text-white px-4 py-2 rounded-md"
                                             wire:click='openCreateOrUpdateModal({{ $task }})'>Editar</button>
-                                        <button
+                                            <button
                                             class="bg-orange-600 hover:bg-orange-500 text-white px-4 py-2 rounded-md"
                                             wire:click='openShareModal({{ $task }})'>Compartir</button>
+                                        @endif
+                                        @if (isset($task->pivot))
+                                            <button
+                                        class="bg-red-600 hover:bg-red-500 text-white px-4 py-2 rounded-md"
+                                        wire:click='deleteRelationshipTask({{ $task }})'>Ocultar</button>
+                                            
+                                        @else
                                         <button
-                                            class="bg-red-600 hover:bg-red-500 text-white px-4 py-2 rounded-md"
-                                            wire:click='deleteTask({{ $task }})'>Eliminar</button>
+                                        class="bg-red-600 hover:bg-red-500 text-white px-4 py-2 rounded-md"
+                                        wire:click='deleteTask({{ $task }})'>Eliminar</button>
+                                        @endif
                                     </td>
                                 </tr>
                             @endforeach
